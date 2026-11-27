@@ -10,6 +10,8 @@ radius = 30.0
 radius = 30.0
 
 [node name="Cup" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 3
 input_pickable = true
 z_index = 1
 script = ExtResource("1")

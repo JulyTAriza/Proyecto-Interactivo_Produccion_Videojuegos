@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://src/components/navigation/button_nav.tscn" id="7"]
 [ext_resource type="Theme" path="res://src/assets/ui/ui_theme.tres" id="8"]
 [ext_resource type="Texture2D" path="res://src/assets/icons/icon_back.svg" id="9"]
+[ext_resource type="PackedScene" path="res://src/scenes/gamification/infusion_rush/InfusionHelper.tscn" id="10"]
 
 [sub_resource type="RectangleShape2D" id="forma_entrega"]
 size = Vector2(170, 110)
@@ -62,6 +63,9 @@ texture = ExtResource("5")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeliveryArea"]
 shape = SubResource("forma_entrega")
+
+[node name="InfusionHelper" parent="." instance=ExtResource("10")]
+position = Vector2(620, 330)
 
 [node name="TimerGameover" type="Timer" parent="."]
 process_callback = 1

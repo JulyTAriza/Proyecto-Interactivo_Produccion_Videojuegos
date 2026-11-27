@@ -82,6 +82,9 @@ func finish_game() -> void:
 func _terminar() -> void:
 	finished = true
 	timer_gameover.stop()
+	var ayudante: Node = get_node_or_null("InfusionHelper")
+	if ayudante and ayudante.has_method("detener"):
+		ayudante.detener()
 	for spawn in get_tree().get_nodes_in_group("cup_spawn"):
 		for hijo in spawn.get_children():
 			if hijo.has_method("bloquear"):

@@ -120,10 +120,8 @@ func _physics_process(delta: float) -> void:
 
 func process_fria(_delta: float) -> void:
 	if is_pointer_over() and Input.is_action_just_pressed("interact"):
-		timer.start(maxf(timer.time_left - 1.0, 0.1))
-		animate_interaction()
-	var progress: float = 1.0 - (timer.time_left / cold_duration)
-	sprite.modulate = Color(0.35, 0.55, 1.0).lerp(Color.WHITE, progress)
+		handle_click()
+	_actualizar_color_progreso()
 
 func process_disponible(delta: float) -> void:
 	velocity.y += 980.0 * delta
@@ -141,10 +139,46 @@ func process_arrastrando(_delta: float) -> void:
 
 func process_infusionando(_delta: float) -> void:
 	if is_pointer_over() and Input.is_action_just_pressed("interact"):
-		timer.start(maxf(timer.time_left - 1.0, 0.1))
-		animate_interaction()
-	var progress: float = 1.0 - (timer.time_left / brewing_duration)
-	sprite.modulate = Color(1.0, 0.95, 0.9).lerp(Color(0.55, 1.0, 0.6), progress)
+		handle_click()
+	_actualizar_color_progreso()
+
+# ---------------------------------------------------------------------------
+# LABORATORIO 11 — Interacción separada de la entrada física
+# ---------------------------------------------------------------------------
+# La acción de "acelerar el proceso" ya no está escrita dentro de cada
+# process_*: vive en handle_click(), que no sabe si la pidió el mouse del
+# jugador o un agente. Los process_* solo detectan la entrada física y
+# delegan; el ayudante autónomo usa interact_agent().
+
+## Acelera el temporizador en FRIA o INFUSIONANDO. Devuelve true si la taza
+## aceptó la interacción y false si en su estado actual no corresponde.
+func handle_click() -> bool:
+	match current_state:
+		CupState.FRIA, CupState.INFUSIONANDO:
+			timer.start(maxf(timer.time_left - 1.0, 0.1))
+			animate_interaction()
+			_actualizar_color_progreso()
+			if timer.time_left <= 0.1:
+				# Se reutiliza la misma lógica del temporizador para que la
+				# estación también se libere al pasar a LISTA.
+				timer.stop()
+				_on_timer_timeout()
+			return true
+		_:
+			return false
+
+## Interfaz pública para agentes (Lab 11) y pruebas automatizadas: la taza
+## no necesita saber quién la invoca.
+func interact_agent() -> bool:
+	return handle_click()
+
+func _actualizar_color_progreso() -> void:
+	if current_state == CupState.FRIA:
+		var progress: float = 1.0 - (timer.time_left / cold_duration)
+		sprite.modulate = Color(0.35, 0.55, 1.0).lerp(Color.WHITE, progress)
+	elif current_state == CupState.INFUSIONANDO:
+		var progress_inf: float = 1.0 - (timer.time_left / brewing_duration)
+		sprite.modulate = Color(1.0, 0.95, 0.9).lerp(Color(0.55, 1.0, 0.6), progress_inf)
 
 func process_lista(delta: float) -> void:
 	velocity.y += 980.0 * delta

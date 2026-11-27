@@ -26,12 +26,20 @@ func after_test() -> void:
 	GlobalManager.coupons = cupones_originales
 	GlobalManager.intentos_sesion = {}
 
+## El ayudante autónomo (Lab 11) se detiene en estas pruebas para que no
+## acelere los temporizadores y los resultados sean deterministas.
+func _sin_ayudante(runner: GdUnitSceneRunner) -> void:
+	var ayudante: Node = runner.scene().get_node_or_null("InfusionHelper")
+	if ayudante:
+		ayudante.detenido = true
+
 func _primera_taza(juego: Node) -> Node:
 	return juego.get_node("MesaSuperior").get_child(2)
 
 ## Transiciones permitidas y rechazadas de la FSM.
 func test_transition_table() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ESCENA)
+	_sin_ayudante(runner)
 	var taza: Node = _primera_taza(runner.scene())
 	assert_int(taza.current_state).is_equal(CS.FRIA)
 	assert_bool(taza.change_state(CS.ARRASTRANDO)).is_false()   # fría: no se puede tomar
@@ -47,6 +55,7 @@ func test_transition_table() -> void:
 ## Cada taza tiene su propio estado (varias instancias independientes).
 func test_cups_keep_independent_states() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ESCENA)
+	_sin_ayudante(runner)
 	var juego: Node = runner.scene()
 	var a: Node = _primera_taza(juego)
 	var b: Node = juego.get_node("MesaInferior").get_child(2)
@@ -57,6 +66,7 @@ func test_cups_keep_independent_states() -> void:
 ## El temporizador produce la transición FRIA -> DISPONIBLE.
 func test_timer_warms_cup() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ESCENA)
+	_sin_ayudante(runner)
 	var taza: Node = _primera_taza(runner.scene())
 	taza.timer.start(0.05)
 	await runner.simulate_frames(10, 16)
@@ -65,6 +75,7 @@ func test_timer_warms_cup() -> void:
 ## Flujo completo: preparar en la estación, entregar 4 tazas y ganar.
 func test_full_flow_delivers_and_wins_coupon() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ESCENA)
+	_sin_ayudante(runner)
 	var juego: Node = runner.scene()
 	var estacion: Area2D = juego.get_node("EstacionA")
 	var entrega: Area2D = juego.get_node("DeliveryArea")
@@ -103,6 +114,7 @@ func test_full_flow_delivers_and_wins_coupon() -> void:
 ## Al agotarse el tiempo se pierde y no hay cupón.
 func test_time_out_is_defeat() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(ESCENA)
+	_sin_ayudante(runner)
 	var juego: Node = runner.scene()
 	juego.timer_gameover.start(0.05)
 	await runner.simulate_frames(10, 16)
