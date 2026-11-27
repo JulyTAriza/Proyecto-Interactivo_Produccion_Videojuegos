@@ -3,6 +3,20 @@
 Todas las novedades notables de este proyecto se documentan en este
 archivo. El formato está inspirado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/).
 
+## [2.0.0] - 2026-11-27 — Laboratorios 11 a 14
+
+### Added (Añadido)
+- Ayudante autónomo de Infusión Rush con FSM, RayCast2D y energía (Lab 11).
+- Shaders 2D: contorno de interacción, distorsión por calor, resplandor de estación y señal de cámara (Lab 12).
+- Cámaras de descanso: tres habitaciones con Camera2D y Tweens en bucle, dentro de un SubViewport; proyecto
+  independiente `labs/lab-13-security-camera-system` (Lab 13).
+- Presets de exportación Windows (.exe con pck embebido e icono) y Web; `doc/EXPORTACION.md` (Lab 14).
+- ADR-009, ADR-010, ADR-011 y 11 pruebas GdUnit4 nuevas (49 en total).
+
+### Changed (Cambiado)
+- `cup.gd`: la interacción se extrajo a `handle_click()` / `interact_agent()`.
+- Las tazas usan la capa de colisión 2.
+
 ## [1.6.0] - 2026-11-02 — Entrega final: Laboratorios 5 y 6 completos
 
 ### Added (Añadido)

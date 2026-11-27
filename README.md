@@ -16,7 +16,10 @@ Este repositorio aloja **Detector de Fatiga Cognitiva**, una aplicación interac
    con A/D o flechas y recoge 8 recursos que caen y rebotan) e **Infusión Rush** (clic para calentar
    la taza, arrástrala a una estación, espera la infusión y llévala a la bandeja; 4 entregas en 90 s).
    Cada uno permite 3 intentos por sesión.
-5. Los cupones y las compras se guardan en `user://save_data.json` (IndexedDB en la versión Web).
+5. En **Infusión Rush** un ayudante autónomo (robot con barra de energía) busca tazas frías o en infusión
+   y las acelera; las tazas muestran un contorno al pasar el puntero y ondulan por el calor.
+6. **Cámaras de descanso** (menú): tres cámaras que recorren solas sus habitaciones; botones CAM 01-03.
+7. Los cupones y las compras se guardan en `user://save_data.json` (IndexedDB en la versión Web).
 
 ## 📂 Estructura de Directorios del Repositorio
 ```
@@ -28,7 +31,10 @@ src/
 │   ├── simulation/  Evaluación de fatiga (FSM, Lab 6)
 │   ├── history/     Historial persistente de evaluaciones
 │   ├── minigame/    Enfoque Rush: focus_rush.tscn, focus_play_area.gd, focus_rush_rules.gd  (Lab 7)
-│   ├── gamification/ game_hub.tscn · catch_energy/ (Lab 5: físicas) · infusion_rush/ (Lab 6: FSM)
+│   ├── gamification/ game_hub.tscn · catch_energy/ (Lab 5: físicas) · infusion_rush/ (Lab 6: FSM, Lab 11: ayudante)
+│   ├── cameras/      Cámaras de descanso: camera_world.tscn, security_cameras.tscn (Lab 13)
+src/shaders/         cup_outline, cup_heat, station_glow, camera_feed (Lab 12)
+labs/                Proyecto independiente del Lab 13 (SecurityCameraSystem)
 │   ├── coupon/      coupon_event.tscn: cupón obtenido / mis cupones  (Lab 7)
 │   ├── shop/        buy_panel, purchase_invoice (Lab 7-8) · *_interactive (Lab 9)
 │   ├── config/  credits/
@@ -36,7 +42,7 @@ src/
 └── assets/          ui/ui_theme.tres (Lab 8), fonts/, icons/, items/
 tests/               Suites GdUnit4 (Lab 10)
 tools/               Prueba de sistema, sesión de depuración, contraste WCAG, scripts de GitHub
-doc/                 ADR-001..008, ACCESIBILIDAD.md, PUBLICACION_ITCH.md, qa/ (issues y evidencias)
+doc/                 ADR-001..011, EXPORTACION.md, ACCESIBILIDAD.md, PUBLICACION_ITCH.md, qa/ (issues y evidencias)
 ```
 
 ## 📚 Laboratorios publicados
@@ -53,7 +59,11 @@ Cada laboratorio está en su propia rama y tiene una etiqueta con su versión fi
 | 8 · UI/UX y accesibilidad | [`lab-8`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-8) | [`lab-8-final`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/releases/tag/lab-8-final) | USER_FEEDBACK.md, BACKLOG.md, `doc/ACCESIBILIDAD.md` |
 | 9 · Resources y UI dinámica | [`lab-9`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-9) | [`lab-9-final`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/releases/tag/lab-9-final) | ADR-006.md |
 | 10 · Depuración, pruebas y QA | [`lab-10`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-10) | [`lab-10-final`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/releases/tag/lab-10-final) · [`v0.9.0-beta`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/releases/tag/v0.9.0-beta) | registro_depuracion.md, TEST_REPORT.md, `doc/qa/ISSUES.md` |
-| **Entrega final (guías 1 a 10 integradas)** | [`main`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/main) | — | ADR-007, ADR-008, `docs/adr/adr_001_escenas.md` |
+| 11 · Agente autónomo con FSM | [`lab-11`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-11) | `lab-11-final` | ADR-009, `infusion_helper.gd` |
+| 12 · Shaders 2D | [`lab-12`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-12) | `lab-12-final` | ADR-010, `src/shaders/` |
+| 13 · Cámaras | [`lab-13`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-13) | `lab-13-final` | ADR-011, `src/scenes/cameras/`, `labs/lab-13-security-camera-system/` |
+| 14 · Exportación Windows y Web | [`lab-14`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/lab-14) | `lab-14-final` | `doc/EXPORTACION.md`, `export_presets.cfg` |
+| **Entrega final (guías 1 a 14 integradas)** | [`main`](https://github.com/JulyTAriza/Proyecto-Interactivo_Produccion_Videojuegos/tree/main) | `v1.0.0` | Ejecutable Windows y versión Web |
 
 Para descargar un laboratorio concreto:
 ```bash
@@ -65,7 +75,7 @@ git switch lab-9        # o lab-6, lab-7, lab-8, lab-10
 ## 🧪 Pruebas
 ```bash
 export GODOT_BIN=/ruta/a/godot
-addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests   # 38 pruebas GdUnit4
+addons/gdUnit4/runtest.sh --headless --ignoreHeadlessMode -a res://tests   # 49 pruebas GdUnit4
 tools/run_system_test.sh                                                    # prueba de sistema SIS-01
 python3 tools/contrast_check.py                                             # contraste WCAG del Theme
 ```

@@ -529,3 +529,103 @@ Versión Beta estable: 29 pruebas automatizadas en verde, flujo completo validad
 
 ### Estado Final
 Las 10 guías quedan implementadas en la rama `main`; 38 pruebas automatizadas en verde.
+
+## [2026-11-27] - Laboratorio 11: Agente autónomo mediante FSM
+
+### Actividades realizadas
+* Escena `src/scenes/gamification/infusion_rush/InfusionHelper.tscn` (Node2D con `Sprite` de 2 frames,
+  `RayCast2D` y `EnergyBar`) instanciada en `infusion_rush_main.tscn`.
+* `infusion_helper.gd`: FSM `BUSCANDO → MOVIENDOSE → INTERACTUANDO`, `SIN_ENERGIA`, color por estado,
+  percepción con el rayo giratorio, reglas en `is_valid_target()`, energía con `ProgressBar` y `StyleBoxFlat`.
+* `cup.gd`: la acción de acelerar se extrajo a `handle_click()`; los `process_*` solo detectan la
+  entrada física y el agente usa `interact_agent()`.
+* Mejora propia: el ayudante rebota en los bordes de la zona de juego (`_mantener_en_area()`) y se
+  detiene al terminar la partida.
+* `tests/test_infusion_helper.gd` (4 pruebas).
+
+### Desafíos y soluciones
+- **Desafío:** el `RayCast2D` chocaba primero con las mesas y el suelo y casi nunca "veía" una taza.
+- **Solución:** las tazas pasaron a la capa de colisión 2 (máscara 1 + 2 para seguir chocando con
+  mesas y suelo) y el rayo solo consulta la capa 2.
+- **Desafío:** al llegar el temporizador a 0 por los clics del agente, la estación seguía ocupada.
+- **Solución:** `handle_click()` reutiliza `_on_timer_timeout()`, que es quien libera la estación.
+
+### Estado final
+El agente explora el escenario, identifica tazas válidas y ejecuta interacciones programáticas con
+energía limitada; el jugador puede seguir interactuando normalmente.
+
+### Reflexión final
+1. **¿Qué diferencia a un agente autónomo de una secuencia fija de acciones?** El agente decide en
+   cada fotograma según lo que percibe (qué taza ve, en qué estado está, cuánta energía le queda);
+   una secuencia fija ejecuta los mismos pasos aunque el entorno cambie.
+2. **¿Qué ventajas tiene exponer métodos programáticos?** `interact_agent()` permite que otros sistemas
+   (el ayudante, una prueba) usen exactamente la misma lógica que el clic del jugador sin duplicarla ni
+   conocer el temporizador interno de la taza.
+3. **¿Cómo empezaría una prueba de integración automatizada?** Cargando la escena real con
+   `scene_runner`, llamando `interact_agent()` y `release_cup()` en orden y verificando los estados, la
+   estación y el cupón; así se hizo en `test_cup_fsm.gd` y `test_infusion_helper.gd`.
+
+## [2026-11-27] - Laboratorio 12: Shaders 2D y comunicación visual
+
+### Actividades realizadas
+* `src/shaders/cup_outline.gdshader` (contorno por 8 muestras vecinas del canal alfa) en el nodo
+  `OutlineSprite` de `cup.tscn`, detrás de la taza (`z_index = -1`, escala 1,01).
+* `src/shaders/cup_heat.gdshader` (onda `sin(UV.y·frecuencia + TIME·velocidad)` que desplaza `UV.x`) en el
+  `Sprite2D` de la taza, asignado solo durante `INFUSIONANDO`.
+* `cup.gd`: `is_interactable()` y `_refresh_effects()`, llamados al entrar/salir el puntero y en `change_state()`.
+* Reto 1: color y grosor del contorno cambian por estado (`COLOR_CONTORNO`).
+* Reto 2: `station_glow.gdshader`, resplandor animado por `TIME` mientras la estación está ocupada.
+* Extra: `camera_feed.gdshader` (líneas de barrido, ruido y viñeta) para el monitor de cámaras.
+* `tests/test_shader_effects.gd` (3 pruebas).
+
+### Desafíos y soluciones
+- **Desafío:** con el código de la guía (`texture(TEXTURE, uv) * COLOR`) la taza y la estación se veían
+  más oscuras.
+- **Solución:** en Godot 4 `COLOR` ya llega multiplicado por la textura dentro de `fragment()`; se captura
+  la modulación en `vertex()` con un `varying` y el resplandor usa `COLOR` directamente.
+- **Desafío:** el contorno no aparecía cuando el puntero se detectaba por distancia (sin `mouse_entered`).
+- **Solución:** `_physics_process` detecta el cambio de hover y llama a `_refresh_effects()`.
+
+### Reflexión
+* **UV vs. posición:** cambiar la UV solo cambia qué parte de la textura se lee; la taza no se mueve ni
+  cambian sus colisiones. Transformar la posición sí mueve el objeto en el mundo.
+* **Alfa y silueta:** donde el texel es transparente pero un vecino es opaco se está justo fuera del borde;
+  eso define el contorno.
+* **uniform:** son parámetros del shader editables en el Inspector y por código
+  (`set_shader_parameter`), así un mismo efecto sirve con distintos valores sin reescribirlo.
+
+## [2026-11-27] - Laboratorio 13: Cámaras
+
+### Actividades realizadas
+* Proyecto independiente `labs/lab-13-security-camera-system/` (960 × 540) como pide la guía, con
+  `main.tscn`, `main.gd` y tres fondos panorámicos de 1920 × 960.
+* Integración en el juego: menú → **Cámaras de descanso** (`src/scenes/cameras/`). `camera_world.tscn`
+  tiene `RoomA/B/C` con su `Camera2D`, Tweens en bucle creados una vez en `_ready()` y botones CAM 01-03
+  en un `CanvasLayer`. Se muestra dentro de un `SubViewport` con el shader `camera_feed.gdshader`.
+* Retos: tercera habitación y movimiento vertical en CAM 03 con un segundo Tween.
+* `tests/test_security_cameras.gd` (4 pruebas).
+
+### Desafíos y soluciones
+- **Desafío:** una `Camera2D` en el viewport principal desplazaría también la interfaz de `MainApp`.
+- **Solución:** las cámaras viven en un `SubViewport`; solo cambian lo que se ve en el monitor.
+- **Desafío:** el juego usa 1152 × 648 y la guía 960 × 540.
+- **Solución:** `camera_world.gd` ajusta el zoom (1152 / 960 = 1,2) para encuadrar la misma región.
+- **Desafío:** el carácter "●" se veía como un cuadro en la versión Web (mismo caso que el Issue #1).
+- **Solución:** se cambió por texto ("REC · CAM 01").
+* Los fondos se generaron por código con Python y Pillow (sin personajes ni textos).
+
+## [2026-11-27] - Laboratorio 14: Exportación Windows y Web
+
+### Actividades realizadas
+* Plantillas Windows x86_64 y Web 4.7.1 instaladas.
+* Preset **Windows Desktop**: `build/windows/DetectorFatigaCognitiva.exe`, pck embebido, icono `.ico`,
+  metadatos del ejecutable y exportación sin depuración.
+* Preset **Web**: `build/web/index.html`, sin hilos ni cabeceras de aislamiento; ZIP con `index.html` en la raíz.
+* Verificación de ambas exportaciones fuera del editor (`doc/EXPORTACION.md`).
+
+### Desafíos y soluciones
+- **Desafío:** el preset de Windows fallaba por un icono inexistente (`res://icon.svg`).
+- **Solución:** se generó `src/assets/ui/icon_app.ico` a partir del ícono del proyecto.
+
+### Publicación
+**URL de itch.io:** [pegar la Secret URL cuando se publique]

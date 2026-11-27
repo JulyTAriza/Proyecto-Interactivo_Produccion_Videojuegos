@@ -89,14 +89,14 @@ func _activar(indice: int) -> void:
 	camera_a.enabled = indice == 0
 	camera_b.enabled = indice == 1
 	camera_c.enabled = indice == 2
-	lbl_rec.text = "● REC   CAM 0%d — %s" % [indice + 1, NOMBRES[indice]]
+	lbl_rec.text = "REC  ·  CAM 0%d — %s" % [indice + 1, NOMBRES[indice]]
 	for i in 3:
 		var btn: Button = [btn_camera_a, btn_camera_b, btn_camera_c][i]
 		btn.set_pressed_no_signal(i == indice)
 
 func _process(delta: float) -> void:
 	tiempo += delta
-	# El punto rojo de REC parpadea cada medio segundo.
+	# El indicador REC parpadea cada medio segundo.
 	lbl_rec.modulate.a = 1.0 if fmod(tiempo, 1.0) < 0.5 else 0.75
 	lbl_hora.text = Time.get_time_string_from_system()
 
