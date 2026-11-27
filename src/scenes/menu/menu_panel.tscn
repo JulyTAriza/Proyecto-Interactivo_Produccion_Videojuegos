@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://src/assets/icons/icon_info.svg" id="ico_info"]
 [ext_resource type="Texture2D" path="res://src/assets/icons/icon_exit.svg" id="ico_exit"]
 [ext_resource type="Texture2D" path="res://src/assets/icons/icon_kit.svg" id="ico_kit"]
+[ext_resource type="Texture2D" path="res://src/assets/icons/icon_camera.svg" id="ico_camera"]
 
 [node name="MenuPanel" type="Control"]
 layout_mode = 3
@@ -199,8 +200,19 @@ target_scene = "res://src/scenes/credits/credits_panel.tscn"
 icon = ExtResource("ico_info")
 alignment = 0
 focus_neighbor_top = NodePath("../BtnConfig")
-focus_neighbor_bottom = NodePath("../BtnSalir")
+focus_neighbor_bottom = NodePath("../BtnCamaras")
 focus_neighbor_left = NodePath("../../VBoxJuego/BtnTienda")
+focus_neighbor_right = NodePath("../../VBoxEvaluacion/BtnHistorial")
+
+[node name="BtnCamaras" parent="Margin/VBoxRoot/HBoxSecciones/VBoxOtros" instance=ExtResource("2")]
+layout_mode = 2
+text = "Cámaras de descanso"
+target_scene = "res://src/scenes/cameras/security_cameras.tscn"
+icon = ExtResource("ico_camera")
+alignment = 0
+focus_neighbor_top = NodePath("../BtnCreditos")
+focus_neighbor_bottom = NodePath("../BtnSalir")
+focus_neighbor_left = NodePath("../../VBoxJuego/BtnKit")
 focus_neighbor_right = NodePath("../../VBoxEvaluacion/BtnHistorial")
 
 [node name="BtnSalir" type="Button" parent="Margin/VBoxRoot/HBoxSecciones/VBoxOtros"]
@@ -208,7 +220,7 @@ layout_mode = 2
 text = "Cerrar Aplicación"
 icon = ExtResource("ico_exit")
 alignment = 0
-focus_neighbor_top = NodePath("../BtnCreditos")
+focus_neighbor_top = NodePath("../BtnCamaras")
 focus_neighbor_bottom = NodePath("../BtnConfig")
 focus_neighbor_left = NodePath("../../VBoxJuego/BtnKit")
 focus_neighbor_right = NodePath("../../VBoxEvaluacion/BtnHistorial")

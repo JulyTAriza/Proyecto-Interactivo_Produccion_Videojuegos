@@ -1,0 +1,58 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/cameras/security_cameras.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/scenes/cameras/camera_world.tscn" id="2"]
+[ext_resource type="Shader" path="res://src/shaders/camera_feed.gdshader" id="3"]
+[ext_resource type="PackedScene" path="res://src/components/navigation/button_nav.tscn" id="4"]
+[ext_resource type="Texture2D" path="res://src/assets/icons/icon_back.svg" id="5"]
+
+[sub_resource type="ShaderMaterial" id="mat_senal"]
+shader = ExtResource("3")
+shader_parameter/scanline_strength = 0.12
+shader_parameter/scanline_count = 320.0
+shader_parameter/noise_strength = 0.04
+shader_parameter/vignette_strength = 0.9
+
+[node name="SecurityCameras" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Monitor" type="SubViewportContainer" parent="."]
+material = SubResource("mat_senal")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Monitor"]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 4
+
+[node name="Main" parent="Monitor/SubViewport" instance=ExtResource("2")]
+
+[node name="BtnVolver" parent="." instance=ExtResource("4")]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -64.0
+offset_right = -20.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "Volver al menú"
+icon = ExtResource("5")
+target_scene = "res://src/scenes/menu/menu_panel.tscn"
+discard_previous = true
