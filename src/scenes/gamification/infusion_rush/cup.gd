@@ -31,6 +31,13 @@ const RADIO_INTERACCION: float = 40.0
 @onready var timer: Timer = $Timer
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var interaction_area: Area2D = $InteractionArea
+@onready var outline_sprite: Sprite2D = $OutlineSprite
+
+## Laboratorio 12: material térmico guardado para asignarlo solo en INFUSIONANDO.
+var heat_material: ShaderMaterial
+## Estado del puntero en el fotograma anterior (para refrescar los efectos
+## solo cuando cambia).
+var hover_prev: bool = false
 
 var current_state: CupState = CupState.FRIA
 var previous_state: CupState = CupState.FRIA
@@ -39,6 +46,9 @@ var mouse_over: bool = false
 var bloqueada: bool = false
 
 func _ready() -> void:
+	heat_material = sprite.material
+	sprite.material = null
+	outline_sprite.visible = false
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	timer.timeout.connect(_on_timer_timeout)
@@ -48,9 +58,11 @@ func _ready() -> void:
 
 func _on_mouse_entered() -> void:
 	mouse_over = true
+	_refresh_effects()
 
 func _on_mouse_exited() -> void:
 	mouse_over = false
+	_refresh_effects()
 
 ## Además de la señal mouse_entered (input_pickable), se comprueba la
 ## distancia al puntero: así la interacción funciona aunque otra capa de la
@@ -93,6 +105,7 @@ func change_state(next_state: CupState) -> bool:
 	previous_state = current_state
 	current_state = next_state
 	play_transition_animation(previous_state, current_state)
+	_refresh_effects()
 	if current_state == CupState.INFUSIONANDO:
 		timer.start(brewing_duration)
 	return true
@@ -104,6 +117,10 @@ func change_state(next_state: CupState) -> bool:
 func _physics_process(delta: float) -> void:
 	if bloqueada:
 		return
+	var hover: bool = is_pointer_over()
+	if hover != hover_prev:
+		hover_prev = hover
+		_refresh_effects()
 	match current_state:
 		CupState.FRIA:
 			process_fria(delta)
@@ -222,6 +239,38 @@ func get_delivery_area() -> Area2D:
 func bloquear() -> void:
 	bloqueada = true
 	timer.stop()
+	outline_sprite.visible = false
+
+# ---------------------------------------------------------------------------
+# LABORATORIO 12 — Efectos visuales con shaders sincronizados con la FSM
+# ---------------------------------------------------------------------------
+
+## Colores del contorno por estado (Reto 1: contorno personalizado).
+const COLOR_CONTORNO: Dictionary = {
+	CupState.FRIA: Color(0.55, 0.8, 1.0),
+	CupState.DISPONIBLE: Color(1.0, 0.85, 0.2),
+	CupState.INFUSIONANDO: Color(1.0, 0.55, 0.2),
+	CupState.LISTA: Color(0.3, 1.0, 0.45),
+}
+
+func is_interactable() -> bool:
+	match current_state:
+		CupState.FRIA, CupState.DISPONIBLE, CupState.INFUSIONANDO, CupState.LISTA:
+			return true
+		_:
+			return false
+
+## Contorno: visible si la taza es interactuable y el puntero está encima.
+## Calor: el material térmico solo se asigna durante INFUSIONANDO.
+func _refresh_effects() -> void:
+	outline_sprite.visible = is_interactable() and (mouse_over or hover_prev) and not bloqueada
+	if outline_sprite.visible:
+		var mat: ShaderMaterial = outline_sprite.material
+		mat.set_shader_parameter("outline_color", COLOR_CONTORNO.get(current_state, Color.WHITE))
+		# La taza lista se resalta con un borde más grueso.
+		mat.set_shader_parameter("outline_size", 3.0 if current_state == CupState.LISTA else 2.0)
+	if heat_material:
+		sprite.material = heat_material if current_state == CupState.INFUSIONANDO else null
 
 # ---------------------------------------------------------------------------
 # Animaciones programáticas (Tween) asociadas a cada TRANSICIÓN
